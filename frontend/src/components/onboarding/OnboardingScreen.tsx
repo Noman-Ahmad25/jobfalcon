@@ -36,11 +36,13 @@ import {
 interface OnboardingScreenProps {
   onProfileCreated: (profile: CandidateCareerProfile) => void;
   onExploreDemo?: () => void;
+  onExploreIndianDemo?: () => void;
 }
 
 export function OnboardingScreen({
   onProfileCreated,
   onExploreDemo,
+  onExploreIndianDemo,
 }: OnboardingScreenProps) {
   // Steps: 1 = Upload / Input, 2 = Review Profile Draft, 3 = Preferences & Confirm
   const [currentStep, setCurrentStep] = useState<number>(1);
@@ -80,9 +82,9 @@ export function OnboardingScreen({
   // Career Preferences
   const [targetRoleTitle, setTargetRoleTitle] = useState('Software Engineer');
   const [adjacentRoleTitle, setAdjacentRoleTitle] = useState('Backend Engineer');
-  const [authorizedCountries] = useState<string[]>(['US']);
+  const [authorizedCountries, setAuthorizedCountries] = useState<string[]>(['US']);
   const [visaRequired, setVisaRequired] = useState(false);
-  const [allowedCategories] = useState<string[]>(['FULL_TIME_JOB']);
+  const [allowedCategories, setAllowedCategories] = useState<string[]>(['FULL_TIME_JOB']);
   const [allowedWorkModes, setAllowedWorkModes] = useState<string[]>(['REMOTE', 'HYBRID']);
   const [preferredLocationsStr, setPreferredLocationsStr] = useState('Remote, San Francisco, CA');
 
@@ -226,6 +228,12 @@ export function OnboardingScreen({
         if (c.requires_visa_sponsorship !== undefined) {
           setVisaRequired(c.requires_visa_sponsorship);
         }
+        if (c.authorized_country_codes && c.authorized_country_codes.length > 0) {
+          setAuthorizedCountries(c.authorized_country_codes);
+        }
+        if (c.allowed_opportunity_categories && c.allowed_opportunity_categories.length > 0) {
+          setAllowedCategories(c.allowed_opportunity_categories);
+        }
       }
 
       // 4. Candidate name & role direction
@@ -292,6 +300,39 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
     setResumeFile(null);
   };
 
+  const loadIndianSampleResume = () => {
+    const sample = `Aarav Sharma
+B.Tech Computer Science & Engineering (2026) | Backend & Full Stack Developer
+Bengaluru, India • aarav.sharma@example.in
+
+SUMMARY
+Final-year B.Tech CSE student in India with internship and project experience building FastAPI microservices, React + TypeScript dashboards, and PostgreSQL schemas. Seeking SDE-1 and Software Engineering Intern roles in India.
+
+EXPERIENCE
+Software Engineering Intern — FinStack India Pvt. Ltd. (May 2025 - Jul 2025)
+• Built asynchronous FastAPI endpoints and PostgreSQL queries for UPI reconciliation.
+• Containerized services with Docker and added automated pytest integration suites.
+
+PROJECTS
+Campus Placement & Coding Sandbox Platform
+• Full-stack placement portal with React, TypeScript, FastAPI, PostgreSQL, and Docker.
+
+EDUCATION
+B.Tech in Computer Science & Engineering — IIIT Bangalore (Expected 2026)
+
+SKILLS
+Python, FastAPI, React, TypeScript, PostgreSQL, Docker, SQL, Git`;
+
+    setResumeText(sample);
+    setDisplayName('Aarav Sharma');
+    handleNameChange('Aarav Sharma');
+    setAuthorizedCountries(['IN']);
+    setAllowedCategories(['FULL_TIME_JOB', 'INTERNSHIP']);
+    setPreferredLocationsStr('Bengaluru, India, Hyderabad, India, Pune, India, Remote');
+    setIsEnrolledStudent(true);
+    setResumeFile(null);
+  };
+
   const handleConfirmAndSave = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -314,10 +355,14 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
       allowed_opportunity_categories: allowedCategories,
       allowed_work_modes: allowedWorkModes,
       preferred_locations: locations.length > 0 ? locations : ['Remote'],
+      location: locations[0] || undefined,
       target_role_title: targetRoleTitle.trim() || 'Software Engineer',
       target_occupation_code: '15-1252.00',
       adjacent_role_title: adjacentRoleTitle.trim() || undefined,
       adjacent_occupation_code: adjacentRoleTitle.trim() ? '15-1251.00' : undefined,
+      work_experiences: extractedExperiences,
+      education: extractedEducation,
+      projects: extractedProjects,
       initial_skills: skills.map((s) => ({
         skill_name: s.name,
         proficiency_score: s.proficiency,
@@ -482,18 +527,28 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
 
                   {/* Or Paste Raw Text */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
                       <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                         Or Paste Resume Text
                       </label>
-                      <button
-                        type="button"
-                        onClick={loadSampleResume}
-                        className="text-[11px] text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1"
-                      >
-                        <FileCode className="w-3 h-3" />
-                        <span>Load Sample Resume</span>
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={loadIndianSampleResume}
+                          className="text-[11px] text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                        >
+                          <FileCode className="w-3 h-3" />
+                          <span>Load Indian Fresher Resume</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={loadSampleResume}
+                          className="text-[11px] text-zinc-500 hover:text-teal-600 dark:hover:text-teal-400 hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileCode className="w-3 h-3" />
+                          <span>Load US Sample</span>
+                        </button>
+                      </div>
                     </div>
                     <textarea
                       rows={5}
@@ -505,16 +560,27 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
                   </div>
 
                   {/* Analyze Button */}
-                  <div className="pt-2 flex items-center justify-between">
-                    {onExploreDemo && (
-                      <button
-                        type="button"
-                        onClick={onExploreDemo}
-                        className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline"
-                      >
-                        Explore with demo profile
-                      </button>
-                    )}
+                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      {onExploreIndianDemo && (
+                        <button
+                          type="button"
+                          onClick={onExploreIndianDemo}
+                          className="px-3 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors cursor-pointer"
+                        >
+                          Try Indian Fresher Demo (Aarav)
+                        </button>
+                      )}
+                      {onExploreDemo && (
+                        <button
+                          type="button"
+                          onClick={onExploreDemo}
+                          className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline cursor-pointer"
+                        >
+                          Explore default demo
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={handleExtractFromResume}
@@ -787,32 +853,6 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
                     </button>
                   </div>
                 </div>
-
-                {/* Active Student Status & Expected Graduation */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-zinc-200 dark:border-zinc-700">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs">
-                    <input
-                      type="checkbox"
-                      checked={isEnrolledStudent}
-                      onChange={(e) => setIsEnrolledStudent(e.target.checked)}
-                      className="w-4 h-4 text-teal-600 rounded-sm cursor-pointer"
-                    />
-                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                      Currently enrolled student
-                    </span>
-                  </label>
-                  {isEnrolledStudent && (
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-zinc-500 text-[11px]">Expected Graduation:</span>
-                      <input
-                        type="date"
-                        value={expectedGraduationDate}
-                        onChange={(e) => setExpectedGraduationDate(e.target.value)}
-                        className="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-xs text-zinc-900 dark:text-zinc-100"
-                      />
-                    </div>
-                  )}
-                </div>
               </div>
 
               {/* 3. Extracted Experience, Projects, & Education Preview */}
@@ -983,6 +1023,83 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
                 </div>
               </div>
 
+              {/* Target Locations & Country Authorization */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    Work Authorization Country
+                  </label>
+                  <select
+                    value={authorizedCountries[0] || 'US'}
+                    onChange={(e) => setAuthorizedCountries([e.target.value])}
+                    className="w-full text-xs bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100"
+                  >
+                    <option value="IN">India (IN)</option>
+                    <option value="US">United States (US)</option>
+                    <option value="GB">United Kingdom (GB)</option>
+                    <option value="CA">Canada (CA)</option>
+                    <option value="DE">Germany (DE)</option>
+                    <option value="SG">Singapore (SG)</option>
+                    <option value="AU">Australia (AU)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    Profile ID (Unique Slug)
+                  </label>
+                  <input
+                    type="text"
+                    value={userId}
+                    onChange={(e) =>
+                      setUserId(
+                        e.target.value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')
+                      )
+                    }
+                    placeholder="e.g. aarav-sharma"
+                    className="w-full text-xs font-mono bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100"
+                  />
+                </div>
+              </div>
+
+              {/* Opportunity Categories */}
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  Opportunity Types
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { id: 'FULL_TIME_JOB', label: 'Full-Time Jobs' },
+                    { id: 'INTERNSHIP', label: 'Internships' },
+                  ].map((cat) => {
+                    const active = allowedCategories.includes(cat.id);
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          if (active) {
+                            if (allowedCategories.length > 1) {
+                              setAllowedCategories(allowedCategories.filter((c) => c !== cat.id));
+                            }
+                          } else {
+                            setAllowedCategories([...allowedCategories, cat.id]);
+                          }
+                        }}
+                        className={`p-3 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
+                          active
+                            ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 text-teal-800 dark:text-teal-200'
+                            : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-500'
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5 text-teal-600" />}
+                        <span>{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Target Locations */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
@@ -992,7 +1109,7 @@ Python, FastAPI, PostgreSQL, Docker, Go, Redis, TypeScript, Next.js, Git`;
                   type="text"
                   value={preferredLocationsStr}
                   onChange={(e) => setPreferredLocationsStr(e.target.value)}
-                  placeholder="e.g. Remote, San Francisco, CA, New York, NY"
+                  placeholder="e.g. Bengaluru, India, Hyderabad, India, Remote"
                   className="w-full text-xs bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100"
                 />
               </div>

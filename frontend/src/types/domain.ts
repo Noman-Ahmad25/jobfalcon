@@ -936,6 +936,11 @@ export interface StructuredProfileCreateRequest {
   target_occupation_code: string;
   adjacent_role_title?: string;
   adjacent_occupation_code?: string;
+  location?: string;
+  bio?: string;
+  work_experiences?: ExtractedWorkExperience[];
+  education?: ExtractedEducation[];
+  projects?: ExtractedProject[];
   initial_skills: Array<{
     skill_name: string;
     proficiency_score: number;

@@ -222,6 +222,114 @@ export const CANDIDATES: Record<string, CandidateEntry> = {
       overall_profile_confidence: 0.86,
     },
   },
+
+  'aarav-sharma-fresher': {
+    id: 'aarav-sharma-fresher',
+    name: 'Aarav Sharma',
+    headline: 'B.Tech CSE Fresher (2026) • Backend & Full Stack Developer',
+    role: 'Software Engineer (Fresher)',
+    summary: 'Final-year B.Tech CSE student in Bengaluru. Python, FastAPI, React, TypeScript, PostgreSQL, Docker. Authorized: IN.',
+    profile: {
+      user_id: 'aarav-sharma-fresher',
+      display_name: 'Aarav Sharma',
+      headline: 'B.Tech CSE Fresher (2026) • Backend & Full Stack Developer',
+      location: 'Bengaluru, India',
+      bio: 'Final-year B.Tech Computer Science & Engineering student (2026 batch) experienced in Python, FastAPI, React, TypeScript, and PostgreSQL. Seeking SDE-1, Graduate Engineer, and Software Engineering Intern roles across India.',
+      profile_version: 1,
+      assessed_skills: [
+        {
+          canonical_skill_id: 'esco:python',
+          skill_name: 'Python',
+          proficiency_score: 8.0,
+          confidence_score: 0.90,
+          evidence_records: [
+            {
+              evidence_id: 'ev_aarav_py_01',
+              source_type: 'RESUME_WORK_EXPERIENCE',
+              extracted_snippet: 'Developed REST APIs and background workers using Python and FastAPI during summer engineering internship.',
+              observed_at: '2026-01-15T00:00:00Z',
+              verifiability_weight: 0.90,
+            },
+          ],
+        },
+        {
+          canonical_skill_id: 'esco:fastapi',
+          skill_name: 'FastAPI',
+          proficiency_score: 7.5,
+          confidence_score: 0.86,
+          evidence_records: [
+            {
+              evidence_id: 'ev_aarav_fastapi_01',
+              source_type: 'RESUME_PROJECT',
+              extracted_snippet: 'Built Campus Placement Portal backend with FastAPI, Pydantic v2, and JWT authentication.',
+              observed_at: '2026-02-01T00:00:00Z',
+              verifiability_weight: 0.85,
+            },
+          ],
+        },
+        {
+          canonical_skill_id: 'esco:react',
+          skill_name: 'React',
+          proficiency_score: 7.5,
+          confidence_score: 0.85,
+          evidence_records: [
+            {
+              evidence_id: 'ev_aarav_react_01',
+              source_type: 'RESUME_PROJECT',
+              extracted_snippet: 'Created responsive student dashboard and real-time job tracker using React, TypeScript, and Tailwind CSS.',
+              observed_at: '2026-02-01T00:00:00Z',
+              verifiability_weight: 0.85,
+            },
+          ],
+        },
+        {
+          canonical_skill_id: 'esco:postgresql',
+          skill_name: 'PostgreSQL',
+          proficiency_score: 7.5,
+          confidence_score: 0.88,
+          evidence_records: [
+            {
+              evidence_id: 'ev_aarav_sql_01',
+              source_type: 'ACADEMIC_TRANSCRIPT',
+              extracted_snippet: 'Designed normalized PostgreSQL schemas and indexing strategies for Database Management Systems coursework & projects.',
+              observed_at: '2025-12-10T00:00:00Z',
+              verifiability_weight: 0.90,
+            },
+          ],
+        },
+      ],
+      target_career_paths: [
+        {
+          occupation_code: '15-1252.00',
+          title: 'Software Engineer',
+          relationship_type: 'TARGET',
+          adjacency_similarity: 1.0,
+          missing_core_skill_ids: ['esco:kubernetes', 'esco:system-design'],
+        },
+      ],
+      adjacent_career_paths: [
+        {
+          occupation_code: '15-1252.00',
+          title: 'Full Stack Developer',
+          relationship_type: 'ADJACENT',
+          adjacency_similarity: 0.85,
+          missing_core_skill_ids: [],
+        },
+      ],
+      eligibility_constraints: {
+        authorized_country_codes: ['IN'],
+        requires_visa_sponsorship: false,
+        highest_degree_level: 'BACHELORS',
+        is_currently_enrolled_student: true,
+        expected_graduation_date: '2026-06-30',
+        total_full_time_experience_months: 0,
+        allowed_opportunity_categories: ['FULL_TIME_JOB', 'INTERNSHIP'],
+        allowed_work_modes: ['REMOTE', 'HYBRID', 'ON_SITE'],
+        preferred_locations: ['Bengaluru, India', 'Hyderabad, India', 'Pune, India', 'Remote'],
+      },
+      overall_profile_confidence: 0.87,
+    },
+  },
 };
 
 export const DEFAULT_CANDIDATE_ID = 'maya-chen-junior';

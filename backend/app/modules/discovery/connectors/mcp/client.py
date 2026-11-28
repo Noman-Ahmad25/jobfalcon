@@ -67,28 +67,41 @@ class MCPClient:
         )
         self._cached_tools: Optional[list[MCPToolInfo]] = None
 
+    @staticmethod
+    def _unwrap_exception_message(exc: BaseException) -> str:
+        """Extracts a concise, informative error message including BaseExceptionGroup sub-exceptions."""
+        if hasattr(exc, "exceptions") and getattr(exc, "exceptions"):
+            nested = [MCPClient._unwrap_exception_message(sub) for sub in exc.exceptions]
+            return "; ".join(dict.fromkeys(nested))
+        return f"{type(exc).__name__}: {exc}"
+
     def resolve_launch_parameters(self) -> tuple[Optional[str], list[str]]:
         """Resolves the executable command and arguments for the MCP server.
 
         Resolution strategy:
         1. Explicit command override / PATH check.
-        2. Virtual environment bin folder check (adjacent to current Python runtime).
-        3. Python module fallback: [sys.executable, "-m", "jobspy.mcp"].
+        2. Virtual environment bin/Scripts folder check (adjacent to current Python runtime, including .exe on Windows).
+        3. Python module fallback: [sys.executable, "-c", "from jobspy.mcp import main; main()"].
         """
-        # If command has path or exists on PATH
         cmd = self.command_override
-        if shutil.which(cmd):
-            return shutil.which(cmd), self.args_override or []
+        which_path = shutil.which(cmd)
+        if which_path:
+            return which_path, self.args_override or []
 
-        # Check in virtualenv bin
-        venv_bin = Path(sys.executable).parent / cmd
+        # Check in virtualenv bin / Scripts (handles .exe/.cmd/.bat via PATHEXT on Windows)
+        venv_dir = Path(sys.executable).parent
+        venv_which = shutil.which(cmd, path=str(venv_dir))
+        if venv_which:
+            return venv_which, self.args_override or []
+
+        venv_bin = venv_dir / cmd
         if venv_bin.exists() and os.access(venv_bin, os.X_OK):
             return str(venv_bin), self.args_override or []
 
-        # Check Python module execution
+        # Check Python module execution (jobspy.mcp exposes main() without __main__ guard)
         if cmd in ("mcp-jobspy", "jobspy-mcp", "jobspy"):
             if importlib.util.find_spec("jobspy.mcp"):
-                return sys.executable, ["-m", "jobspy.mcp"]
+                return sys.executable, ["-c", "from jobspy.mcp import main; main()"]
 
         return None, []
 
@@ -179,11 +192,12 @@ class MCPClient:
             )
         except Exception as exc:
             elapsed = round((time.perf_counter() - t0) * 1000, 2)
-            logger.warning("MCP healthcheck probe failed: %s (%s)", type(exc).__name__, exc)
+            unwrapped = self._unwrap_exception_message(exc)
+            logger.warning("MCP healthcheck probe failed: %s", unwrapped)
             return MCPConnectionInfo(
                 status=ConnectorStatus.ERROR,
                 latency_ms=elapsed,
-                error_message=f"MCP handshake failed: {type(exc).__name__} - {str(exc)}",
+                error_message=f"MCP handshake failed: {unwrapped}",
                 details={"command": cmd, "exception_type": type(exc).__name__},
             )
 

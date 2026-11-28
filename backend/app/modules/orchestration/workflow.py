@@ -147,6 +147,28 @@ class AdaptiveDiscoveryWorkflow:
                 exc,
                 exc_info=True,
             )
+            try:
+                existing = self.run_repo.get(run_id)
+                if existing and existing.status not in self.run_repo.TERMINAL_STATUSES:
+                    existing.status = DiscoveryRunStatus.FAILED
+                    existing.completed_at = datetime.now(timezone.utc)
+                    existing.error_message = str(exc)
+                    existing.updated_at = datetime.now(timezone.utc)
+                    self.run_repo.save(existing)
+                    await discovery_event_manager.broadcast(
+                        run_id,
+                        DiscoveryRunStreamEvent(
+                            run_id=run_id,
+                            candidate_id=existing.candidate_id,
+                            status=DiscoveryRunStatus.FAILED,
+                            event_type="RUN_FAILED",
+                            summary=f"Discovery run failed: {exc!s}",
+                            stage=WorkflowStage.FAILED,
+                            data={"error": str(exc)},
+                        ),
+                    )
+            except Exception as persist_err:
+                logger.warning("Could not persist failed status for run %s: %s", run_id, persist_err)
 
     async def run(
         self,

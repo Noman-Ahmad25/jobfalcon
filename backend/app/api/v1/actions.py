@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 from typing import Optional
 from uuid import uuid4
 
@@ -68,7 +69,22 @@ def record_opportunity_action(
         soft_override_rationale=request.soft_override_rationale,
     )
 
-    repo.record_action(action_record)
+    try:
+        repo.record_action(action_record)
+    except sqlite3.IntegrityError as exc:
+        logger.warning(
+            "Foreign key constraint error recording action for user=%s opp=%s: %s",
+            resolved_user_id,
+            opportunity_id,
+            exc,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=(
+                f"Cannot record action: candidate '{resolved_user_id}' or "
+                f"opportunity '{opportunity_id}' does not exist in repository."
+            ),
+        ) from exc
     logger.info(
         "Candidate %s performed action %s on %s (prev: %s)",
         resolved_user_id,

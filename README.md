@@ -1,15 +1,6 @@
 # JobFalcon
 
-An Agentic AI-Powered Career Opportunity Recommendation System that builds evidence-backed skill profiles, analyzes labor-market dynamics, and discovers, evaluates, and ranks career opportunities based on deterministic eligibility constraints, multidimensional skill fit, and growth potential.
-
----
-
-## Architecture Specification & Governance References
-
-- **Architecture Specification**: Complete 5-part architecture specification located in [`docs/`](file:///Users/nomanahmad/WorkSpace/Projects/JobFalcon/docs) (Sections 1–5).
-- **Engineering Guidelines & Invariants**: Repository guidelines, determinism requirements, and security rules in [`AGENTS.md`](file:///Users/nomanahmad/WorkSpace/Projects/JobFalcon/AGENTS.md).
-- **Development Skill System**: 12 modular Antigravity development skills cataloged in [`docs/SKILLS_INDEX.md`](file:///Users/nomanahmad/WorkSpace/Projects/JobFalcon/docs/SKILLS_INDEX.md).
-- **Architectural Decisions & Calibration Logs**: Open decisions and provisional formulas recorded in [`docs/UNRESOLVED_DECISIONS.md`](file:///Users/nomanahmad/WorkSpace/Projects/JobFalcon/docs/UNRESOLVED_DECISIONS.md).
+An **Agentic AI-Powered Career Opportunity Recommendation System** that builds evidence-backed candidate skill profiles, analyzes empirical labor-market dynamics, and discovers, evaluates, and ranks career opportunities based on deterministic eligibility constraints, multidimensional skill fit, and growth potential.
 
 ---
 
@@ -17,43 +8,48 @@ An Agentic AI-Powered Career Opportunity Recommendation System that builds evide
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                   Next.js Frontend Career Workspace                      │
-│                  http://localhost:3000 (React 19 • App Router)           │
+│                   Next.js 16 Frontend Career Workspace                   │
+│             http://localhost:3000 (React 19 • App Router • TW v4)        │
+├──────────────────────────────────────────────────────────────────────────┤
+│ • Onboarding Wizard (Resume PDF/DOCX/Text parsing & structured builder)  │
+│ • Discovery Workspace (Live LangGraph SSE telemetry + 6D fit & filters)  │
+│ • My Career Profile (Categorized skills, provenance, & career memory)    │
+│ • Market Intelligence (Country/role demand & skill gap analytics)        │
+│ • Activity & History (Event-sourced actions ledger & memory lineage)     │
 └────────────────────────────────────┬─────────────────────────────────────┘
-                                     │ HTTP REST / SSE Telemetry Stream
+                                     │ HTTP REST + SSE Telemetry Stream
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │                         FastAPI Backend Gateway                          │
 │                   http://localhost:8000 (Python 3.12+)                   │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ • Modular Application Services: Candidate Profile, Application Tracking  │
-│ • LangGraph StateGraph Multi-Agent Orchestrator (Cyclic Supervisor-Worker)│
-│ • 100% Pure Deterministic Eligibility Gate (Zero Probabilistic Bypass)   │
-│ • Mathematical 6-Dimensional MCDA Scoring & MinHash LSH Deduplication    │
+│ • Versioned /api/v1 Routers (profile, discovery, orchestration, ranking, │
+│   explanation, career-path, actions, memory, market, health)             │
+│ • LangGraph StateGraph Orchestrator (adaptive search-evaluate-adapt)     │
+│ • 100% Pure Deterministic Eligibility Gate & 6D MCDA Ranking Engine      │
+│ • 128-Permutation MinHash LSH Deduplication & SQLite Persistence (WAL)   │
 └──────────────┬───────────────────────────────┬───────────────────────────┘
                │                               │
        ┌───────▼────────┐             ┌────────▼────────┐
        │   AI Gateway   │             │  External Tools │
-       │ (LiteLLM/Ollama│             │ & Search Feeds  │
-       │    / Mock)     │             └────────┬────────┘
+       │ (Mock / Ollama │             │ & Search Feeds  │
+       │ / LiteLLM / OAI│             └────────┬────────┘
        └────────────────┘                      │
                      ┌─────────────────────────┴──────────────────────────┐
                      │                                                    │
              ┌───────▼────────┐                                   ┌───────▼────────┐
-             │ SearXNG Search │                                   │   JobSpy MCP   │
-             │ (Meta-Search)  │                                   │(Stdio JSON-RPC)│
+             │  Web Search    │                                   │   JobSpy MCP   │
+             │(DuckDuckGo/SXG)│                                   │(Stdio JSON-RPC)│
              └────────────────┘                                   └────────────────┘
 ```
 
-### Core Architectural Invariants
+### Core Features & Architectural Invariants
 
-1. **Modular Monolith**: Clean separation between standard application services (auth, profiles, tracking) and AI orchestration workflows. Services remain fully functional even when AI models are unavailable.
-2. **Deterministic Primacy Over Probabilistic Models**:
-   - Hard eligibility constraints (degree, enrollment status, work authorization, location, active deadlines) execute exclusively in pure Python/SQL deterministic code. Language models are strictly forbidden from evaluating or overriding eligibility.
-   - Mathematical 6-dimensional MCDA ranking (Skill Match, Growth Potential, Compensation Competitiveness, Role Quality, Commute & Work-Style Fit, Epistemic Uncertainty Discount) is strictly calculated via deterministic arithmetic. LLMs never invent or alter rank scores.
-3. **Evidence-Backed Career Intelligence**: Candidate skills and qualifications are bound to verifiable `EvidenceRecord` provenance with explicit epistemic confidence and taxonomy grounding (ESCO v1.2.1 and O*NET v2.0).
-4. **Resilient Multi-Agent Orchestration**: LangGraph cyclic `StateGraph` coordinating specialist nodes with adaptive iteration budgets, zero-result recovery cascades, and strict execution guardrails to prevent infinite loops.
-5. **Prompt Injection & Data Sanitization**: Untrusted external inputs (uploaded resumes, external job postings, search snippets) are normalized via Unicode NFKC, stripped of control characters, and enclosed in structured `tool_result` wrappers with untrusted trust headers.
+1. **Evidence-Backed Candidate Profiling**: Extracts skills, experience, education, and projects from PDF/DOCX/TXT resumes or manual forms, linking every competency to verifiable `EvidenceRecord` provenance.
+2. **Deterministic Primacy**: Hard eligibility constraints (work authorization, visa sponsorship, academic degree, student enrollment, graduation window, experience duration, work mode, location, deadline) execute strictly in pure Python. Ranking uses deterministic 6-dimensional MCDA arithmetic.
+3. **Adaptive Multi-Source Discovery**: LangGraph cyclic `StateGraph` orchestrates Web Search (`duckduckgo` / `searxng` / `mock`), JobSpy MCP (`mcp-jobspy` via JSON-RPC 2.0 stdio), and ATS feeds with MinHash LSH deduplication and real-time Server-Sent Events (SSE) progress streaming.
+4. **Reason-Aware Actions & Versioned Career Memory**: Event-sourced tracking (`SAVED`, `APPLIED`, `DISMISSED`, `SOFT_OVERRIDDEN`) and immutable versioned career memory facts with lineage tracking.
+5. **Grounded Market Intelligence**: Computes empirical skill demand, work-mode split, and confidence tiers (`HIGH`, `MODERATE`, `DIRECTIONAL`, `EMERGING`, `EMPTY`) per role and country (`IN`, `US`, `GB`, `CA`, `DE`, `SG`).
 
 ---
 
@@ -61,315 +57,105 @@ An Agentic AI-Powered Career Opportunity Recommendation System that builds evide
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend UI** | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Lucide Icons |
-| **Backend API** | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, `sse-starlette`, `python-multipart` |
-| **Agent Orchestration** | LangGraph (StateGraph, checkpointing, supervised worker fan-out) |
-| **Document Extraction** | `pypdf`, `python-docx`, Markdown parsers with fallback resilience |
-| **Deduplication & Search** | MinHash LSH (128 permutations), SearXNG meta-search, DuckDuckGo Lite |
-| **Tool Protocol (MCP)** | Model Context Protocol (`mcp>=2.3.0`) via JSON-RPC 2.0 stdio pipes (`mcp-jobspy`) |
-| **Storage (Zero-Setup)** | SQLite (`sqlite:///./jobfalcon_dev.db`) file persistence |
-| **Storage (Production)** | PostgreSQL 16+ with `pgvector` HNSW indexing, Redis Stack (RedisVL semantic cache), MinIO S3 |
-| **Containerization** | Docker, multi-stage Alpine/Slim Dockerfiles, Docker Compose |
+| **Frontend** | Next.js 16.4 (App Router), React 19, TypeScript 5, Tailwind CSS v4, Lucide Icons |
+| **Backend** | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, `pydantic-settings`, `sse-starlette` |
+| **Orchestration & Tools** | LangGraph (`StateGraph`), MCP (`mcp>=2.3.0`, `mcp-jobspy`), `pypdf`, `httpx` |
+| **Persistence** | SQLite (`sqlite:///./jobfalcon_dev.db`, WAL + FK constraints) with PostgreSQL 16 (`pgvector`) DDL foundations |
+| **Containers** | Multi-stage Dockerfiles + `docker-compose.yml` (standard & `--profile full`) |
 
 ---
 
-## Required Services & System Dependencies
+## Local Development Setup (Zero-Dependency Mode)
 
-### Host Prerequisites
-- **Python**: Version 3.12+ (Python 3.14 on macOS supported)
-- **Node.js**: Version 20.x or 22.x LTS with `npm`
-- **Package Manager**: `uv` (strongly recommended for Python) or standard `pip`
-- **Docker & Docker Compose**: Required for containerized execution and local SearXNG search engine
+### Prerequisites
+- **Python**: `3.12+` (with `uv` or `pip`)
+- **Node.js**: `20.x` or `22.x+` with `npm`
 
-### External Discovery Services (Configurable)
-- **SearXNG**: Self-hosted meta-search engine running on port 8080 (included in Docker Compose)
-- **JobSpy MCP Server**: Python MCP CLI package (`mcp-jobspy`) for scraping public requisitions (Indeed, LinkedIn, Glassdoor, ZipRecruiter) over standard JSON-RPC 2.0 stdio
-- **LLM Gateway / Local Runner**:
-  - **Mock Provider** (Default): Zero API keys required; offline deterministic mock responses for testing and rapid development.
-  - **Ollama**: Local open-weights model execution (e.g. `qwen2.5:14b-instruct`, `llama3.1:8b-instruct`) at `http://localhost:11434/v1`.
-  - **LiteLLM / OpenAI**: Hosted or self-hosted API gateways.
+### 1. Backend Setup (`backend/`)
 
----
-
-## Execution Modes: Local Workstation vs. Hosted
-
-JobFalcon introduces distinct execution profiles via the `DISCOVERY_EXECUTION_MODE` environment variable:
-
-| Configuration Parameter | `local` Mode (Default) | `hosted` Mode | Purpose |
-| :--- | :--- | :--- | :--- |
-| `DISCOVERY_EXECUTION_MODE` | `local` | `hosted` | Selects behavioral profile |
-| `DISCOVERY_MAX_ITERATIONS` | **6** iterations | **3** iterations | Bounded loops for search-evaluate-adapt cycles |
-| `DISCOVERY_MAX_TOOL_CALLS` | **30** calls (or 0 for unlimited) | **10** calls | Budget ceiling across all external search connectors |
-| `DISCOVERY_MAX_CALLS_PER_CONNECTOR` | **15** calls | **5** calls | Prevents a single search connector from monopolizing budget |
-| `DISCOVERY_MAX_CONCURRENT_CONNECTOR_CALLS` | **3** parallel calls | **2** parallel calls | Concurrency throttle for external scraping and queries |
-| `DISCOVERY_PER_TOOL_TIMEOUT_SECONDS` | **20.0s** | **8.0s** | Timeout per individual connector invocation |
-| `DISCOVERY_WORKFLOW_TIMEOUT_SECONDS` | **120.0s** | **30.0s** | Total workflow timeout before returning partial results |
-| **Zero-Result Recovery** | **Adaptive Query Broadening** | Single retry fallback | Automatically widens query criteria when initial searches yield 0 results |
-
----
-
-## Environment Configuration
-
-Both backend and frontend utilize decoupled environment configuration templates.
-
-### Backend Configuration (`backend/.env`)
-
-Copy `backend/.env.example` to `backend/.env`:
 ```bash
-cp backend/.env.example backend/.env
+cd backend
+python -m venv .venv
+
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install -e ".[dev]"
+cp .env.example .env
 ```
 
-Key environment variables:
-
-```bash
-# Core Runtime
-ENVIRONMENT=development
-DEBUG=true
-HOST=0.0.0.0
-PORT=8000
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-
-# Persistence (SQLite default for zero-setup; PostgreSQL pgvector for full production)
+Configure `backend/.env` for zero-dependency local execution:
+```env
 DATABASE_URL=sqlite:///./jobfalcon_dev.db
-
-# LLM Gateway (options: 'mock', 'litellm', 'ollama', 'openai')
 LLM_PROVIDER=mock
-LLM_BASE_URL=http://localhost:4000/v1
-LLM_MODEL=qwen2.5:14b-instruct
-
-# Web Search Provider (options: 'searxng', 'duckduckgo', 'mock')
-WEB_SEARCH_PROVIDER=searxng
-SEARXNG_BASE_URL=http://localhost:8080
-
-# JobSpy MCP Tool Integration
-MCP_JOBSPY_COMMAND=mcp-jobspy
-MCP_JOBSPY_TIMEOUT_SECONDS=12.0
-MCP_JOBSPY_RESULTS_WANTED=5
-MCP_JOBSPY_FETCH_DETAILS=true
-MCP_JOBSPY_COUNTRY=usa
-
-# Discovery Execution Budgets (Milestone 15)
-DISCOVERY_EXECUTION_MODE=local
-DISCOVERY_MAX_ITERATIONS=6
-DISCOVERY_MAX_TOOL_CALLS=30
-DISCOVERY_PER_TOOL_TIMEOUT_SECONDS=20.0
-DISCOVERY_WORKFLOW_TIMEOUT_SECONDS=120.0
+WEB_SEARCH_PROVIDER=duckduckgo
+SEED_DEMO_DATA=true
 ```
 
-### Frontend Configuration (`frontend/.env.local`)
-
-Copy `frontend/.env.example` to `frontend/.env.local`:
+Start the FastAPI backend on port `8000`:
 ```bash
-cp frontend/.env.example frontend/.env.local
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
+Verify health:
 ```bash
-# Backend FastAPI API Base URL (must be browser-accessible)
+curl http://localhost:8000/api/v1/healthz
+```
+
+### 2. Frontend Setup (`frontend/`)
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+```
+
+Ensure `frontend/.env.local` contains:
+```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
+Start the Next.js development server on port `3000`:
+```bash
+npm run dev -- --port 3000
+```
+
+Open `http://localhost:3000` in your browser. With `SEED_DEMO_DATA=true`, you can immediately switch to **`Aarav Sharma (aarav-sharma-fresher)`** via the **"Indian Fresher Demo"** button in the header or explore onboarding with the built-in Indian fresher sample resume.
+
 ---
 
-## Local Development Startup (Without Docker)
-
-### 1. Backend Setup
+## Verification Commands
 
 ```bash
-# 1. Navigate to backend directory
+# Backend tests
 cd backend
+pytest tests -q
 
-# 2. Create and activate a Python virtual environment
-uv venv .venv
-source .venv/bin/activate
-
-# 3. Install backend dependencies directly from pyproject.toml
-uv pip install -r pyproject.toml
-
-# 4. Copy environment configuration
-cp .env.example .env
-
-# 5. Launch FastAPI development server with auto-reload
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Verify backend health in another terminal:
-```bash
-curl -s http://localhost:8000/api/v1/healthz
-# Response: {"status":"ok","version":"0.1.0","environment":"development",...}
-```
-
-### 2. Frontend Setup
-
-```bash
-# 1. In a separate terminal, navigate to frontend directory
+# Frontend typecheck, lint & production build
 cd frontend
-
-# 2. Install dependencies
-npm install
-
-# 3. Copy environment configuration
-cp .env.example .env.local
-
-# 4. Run Next.js development server
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser. The application dashboard will load and automatically connect to the backend API.
-
----
-
-## Docker-Based Startup (Containerized)
-
-JobFalcon provides a multi-container Docker Compose setup supporting both zero-dependency lightweight mode and full infrastructure mode.
-
-### 1. Standard Mode (FastAPI Backend + Next.js Frontend + SearXNG Search)
-
-This mode runs the entire core application with zero external dependencies (uses SQLite database and local SearXNG meta-search):
-
-```bash
-# Build images and start all core containers
-docker compose up --build
-```
-
-Container endpoints:
-- **Frontend Workspace**: `http://localhost:3000`
-- **Backend API & Swagger Docs**: `http://localhost:8000` (docs at `http://localhost:8000/docs`)
-- **SearXNG Meta-Search**: `http://localhost:8080`
-
-To run in the background (detached mode):
-```bash
-docker compose up -d --build
-```
-
-To view logs:
-```bash
-docker compose logs -f
-```
-
-To stop containers:
-```bash
-docker compose down
-```
-
-### 2. Full Infrastructure Mode (PostgreSQL pgvector + Redis Stack + MinIO)
-
-When evaluating vector embeddings, RedisVL semantic caching, or S3 resume storage:
-
-```bash
-# Start all core services plus PostgreSQL pgvector, Redis Stack, and MinIO
-docker compose --profile full up --build
-```
-
-Additional service ports:
-- **PostgreSQL 16 (pgvector)**: `localhost:5432` (`jobfalcon:jobfalcon_user:devpassword123`)
-- **Redis Stack**: `localhost:6379`
-- **MinIO Console**: `http://localhost:9001` (`minioadmin:minioadmin`) / S3 API at `localhost:9000`
-
----
-
-## Available Discovery Sources & Configuration
-
-JobFalcon connects multiple discovery channels into a unified candidate exploration workflow:
-
-### 1. Web Search Connector (SearXNG / DuckDuckGo)
-- **SearXNG (Recommended)**: Privacy-preserving meta-search aggregator querying Google, Bing, DuckDuckGo, and specialized engines without rate limiting.
-- **DuckDuckGo Lite**: Fallback web search requiring zero configuration and zero API keys.
-- **Sanitization & Provenance**: Search snippets are sanitized via Unicode NFKC normalization, stripped of script tags, and bounded in untrusted data blocks. Direct requisition links are extracted and preserved.
-
-### 2. Model Context Protocol (MCP) JobSpy Connector
-- **JobSpy MCP (`mcp-jobspy`)**: Scrapes and standardizes job postings from LinkedIn, Indeed, Glassdoor, and ZipRecruiter over standard JSON-RPC 2.0 stdio pipes.
-- **Detail Enrichment**: Automatically retrieves complete job descriptions and direct employer ATS application links (`job_url_direct`).
-- **Country Domain Routing**: Automatically resolves ISO country codes (e.g. US, IN, UK, CA, DE, FR, AU, SG) to target job boards.
-
-### 3. Adaptive Discovery & Zero-Result Recovery
-- **Multi-Iteration Orchestration**: If initial search queries yield zero opportunities, the LangGraph coordinator enters an adaptive relaxation loop.
-- **Query Relaxation**: Progressively broadens title filters, removes overly specific keywords, and expands geographical boundaries.
-- **Budget Protection**: Enforces explicit per-run limits (`DISCOVERY_MAX_TOOL_CALLS` and `DISCOVERY_MAX_ITERATIONS`) to prevent runaways while providing sufficient discovery depth.
-- **Deduplication**: Cross-connector deduplication uses 128-permutation MinHash LSH to identify near-identical postings across different job boards.
-
----
-
-## Testing & Verification Commands
-
-JobFalcon maintains rigorous automated testing across all architectural layers.
-
-### Backend Verification
-
-```bash
-# Activate backend virtualenv
-source backend/.venv/bin/activate
-
-# 1. Run full unit and integration test suite (226+ tests)
-PYTHONPATH=backend pytest backend/tests
-
-# 2. Run specific deterministic eligibility engine tests
-PYTHONPATH=backend pytest backend/tests/test_eligibility_engine.py
-
-# 3. Run adaptive discovery and budget tests
-PYTHONPATH=backend pytest backend/tests/test_adaptive_discovery_budget.py
-
-# 4. Run LangGraph orchestration workflow tests
-PYTHONPATH=backend pytest backend/tests/test_langgraph_orchestration.py
-
-# 5. Run Python code linting and style check
-ruff check backend/
-ruff format --check backend/
-```
-
-### Frontend Verification
-
-```bash
-cd frontend
-
-# 1. Run TypeScript static type check
 npx tsc --noEmit
-
-# 2. Run Next.js / ESLint static analysis
 npm run lint
-
-# 3. Verify production build compilation
 npm run build
 ```
 
-### Docker Verification
-
-```bash
-# Validate docker-compose.yml configuration syntax
-docker compose config
-```
-
 ---
 
-## Repository Structure
+## My Contributions
 
-```text
-JobFalcon/
-├── .agents/skills/          # 12 Antigravity development skills & workflows
-├── backend/                 # FastAPI modular monolith application
-│   ├── app/
-│   │   ├── api/v1/          # Modular API routers (health, candidate, discovery, etc.)
-│   │   ├── core/            # Configuration (Settings), security, and logging
-│   │   ├── models/          # Relational and vector database models
-│   │   ├── schemas/         # Strict Pydantic v2 domain schemas & contracts
-│   │   ├── services/        # Business logic services (eligibility, deduplication, etc.)
-│   │   └── workflows/       # LangGraph StateGraph agents & discovery orchestrator
-│   ├── tests/               # Pytest suite (eligibility, scoring, orchestration, discovery)
-│   ├── Dockerfile           # Multi-stage production container build (uv + Python 3.12)
-│   ├── .dockerignore        # Excludes virtual environments, caches, and database files
-│   ├── .env.example         # Complete environment variable template
-│   └── pyproject.toml       # Python packaging and dependency specifications
-├── frontend/                # Next.js 15 App Router Career Workspace UI
-│   ├── src/
-│   │   ├── app/             # Next.js App Router pages and layouts
-│   │   ├── components/      # UI components (profile, discovery, recommendations, etc.)
-│   │   └── lib/             # Typed API clients and SSE streaming handlers
-│   ├── Dockerfile           # Multi-stage production container build (Node.js 20 Alpine)
-│   ├── .dockerignore        # Excludes node_modules, build artifacts, and local environments
-│   ├── .env.example         # Frontend environment variable template
-│   └── package.json         # Frontend dependencies and build scripts
-├── docs/                    # Architecture documentation & decision records
-├── docker-compose.yml       # Multi-container orchestration (Backend, Frontend, SearXNG, etc.)
-├── .dockerignore            # Root-level docker build ignore specification
-├── AGENTS.md                # Agent instructions, engineering guidelines & invariants
-└── README.md                # Root project documentation (this document)
-```
+**Anuj Tiwari** — *Frontend Hardening, API/SSE Stability, Indian Fresher Demo Data & UI/UX Polish* (`feat/frontend-and-deployment`):
+
+- **Frontend Error Resilience & Stability**:
+  - Added a reusable React `ErrorBoundary` wrapping all primary workspaces (`Onboarding`, `Discovery`, `My Career`, `Market Intelligence`, `Activity & History`) and keyed workspaces by active candidate ID so switching profiles never leaks stale state or active streams.
+  - Surfaced explicit loading skeletons, API error banners, retry actions, and modal error states across `DiscoveryWorkspace`, `MarketIntelligenceWorkspace`, `ActivityWorkspace`, and `ProfileWorkspace`.
+  - Fixed `ProfileWorkspace` manual skill additions so skills added without manual evidence automatically generate a valid `SELF_REPORTED_UNVERIFIED` provenance record, preventing HTTP 422 validation errors on save.
+- **SSE & Backend API Hardening**:
+  - Fixed `DiscoveryWorkspace` SSE stream cleanup (`clearStreamAndPolling`), corrected the `loadLatestRun()` branch ordering so in-progress runs reconnect reliably, and added `initial_state` handling plus resilient `EventSource` error handling.
+  - Hardened FastAPI SSE streaming (`orchestration.py`) against subscribe-time race conditions and client disconnects, ensured background task failures in `workflow.py` transition runs cleanly to `FAILED`, and mapped SQLite foreign-key `IntegrityError`s in `/api/v1/actions` and `/api/v1/memory` to clean `404` responses.
+  - Fixed Windows `MCPClient.resolve_launch_parameters()` executable lookup for `mcp-jobspy.exe` so the JobSpy MCP connector passes handshake and live search tests cleanly on Windows.
+- **Indian Fresher Demo Data & Onboarding**:
+  - Added the `aarav-sharma-fresher` (*Aarav Sharma — B.Tech CSE Fresher, Bengaluru, India*) demo profile along with seeded Indian entry-level SDE-1 and internship listings (`opp-in-sde1-blr`, `opp-in-backend-intern-hyd`, `opp-in-fullstack-pune`) and offline fallback support.
+  - Enhanced `OnboardingScreen` with country authorization selection (`IN`, `US`, `GB`, `CA`, `DE`, `SG`, `AU`), opportunity type toggles (`FULL_TIME_JOB`, `INTERNSHIP`), full extracted career history persistence, and 1-click Indian fresher sample resume/demo loading.
+- **UI/UX Polish & Filtering**:
+  - Added a 1-click **"Indian Fresher Demo"** switcher in `Header` and `IN Demo` profile badges, pre-seeded ranking auto-display in `DiscoveryWorkspace`, and unified multi-criteria job filtering (search query, location/country, work mode, opportunity type) with clear empty states and filter reset actions.

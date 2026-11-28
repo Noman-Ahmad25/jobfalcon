@@ -3,34 +3,23 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   BarChart3,
-  Layers,
-  Clock,
-  ShieldCheck,
   RotateCw,
-  MapPin,
-  Briefcase,
-  TrendingUp,
   CheckCircle2,
   AlertCircle,
-  Building2,
   Sparkles,
-  ChevronRight,
 } from 'lucide-react';
 import {
   CandidateCareerProfile,
   MarketResearchReportRecord,
-  MarketSkillDemand,
   SampleConfidenceTier,
 } from '@/types/domain';
 import { getMarketResearchReport } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
-import { WorkspaceTab } from '@/components/layout/Header';
 import { formatWorkMode } from '@/lib/formatters';
 
 interface MarketIntelligenceWorkspaceProps {
   candidateProfile: CandidateCareerProfile;
   candidateName: string;
-  onNavigateTab?: (tab: WorkspaceTab) => void;
 }
 
 const TIER_BADGES: Record<
@@ -67,7 +56,6 @@ const TIER_BADGES: Record<
 export function MarketIntelligenceWorkspace({
   candidateProfile,
   candidateName,
-  onNavigateTab,
 }: MarketIntelligenceWorkspaceProps) {
   const defaultRole =
     candidateProfile.target_career_paths[0]?.title ||
@@ -202,6 +190,22 @@ export function MarketIntelligenceWorkspace({
               maxLength={4}
               className="w-full px-3 py-2 sm:py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-base sm:text-xs font-mono uppercase text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
             />
+            <div className="flex items-center gap-1 pt-0.5 flex-wrap">
+              {['IN', 'US', 'GB', 'CA', 'DE', 'SG'].map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCountryCode(code)}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer ${
+                    countryCode === code
+                      ? 'bg-teal-600 text-white font-semibold'
+                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Career Track Type */}
@@ -221,6 +225,31 @@ export function MarketIntelligenceWorkspace({
           </div>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {error && (
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs flex items-center justify-between gap-3 text-rose-800 dark:text-rose-200">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => fetchReport(true)}
+            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {isLoading && !report && (
+        <div className="p-12 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col items-center justify-center gap-3 text-xs text-zinc-500">
+          <RotateCw className="w-5 h-5 animate-spin text-teal-600" />
+          <span className="font-mono">Aggregating empirical market intelligence for {roleTitle} ({countryCode})...</span>
+        </div>
+      )}
 
       {/* 2. Statistical Metric Strip & Confidence Tier */}
       {report && (

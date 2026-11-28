@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 from typing import Optional
 from uuid import uuid4
 
@@ -70,7 +71,13 @@ def create_candidate_memory(
         confidence_score=request.confidence_score,
         version=1,
     )
-    repo.add_memory(memory_item)
+    try:
+        repo.add_memory(memory_item)
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Candidate profile '{user_id}' not found.",
+        ) from exc
     logger.info("Recorded new memory %s for candidate %s (%s)", memory_item.memory_id, user_id, memory_item.memory_type)
     return memory_item
 

@@ -208,9 +208,29 @@ async def stream_discovery_run_events(
         # 2. Subscribe to live broker
         queue = await discovery_event_manager.subscribe(run_id)
         try:
+            # Re-check repository right after subscribing to prevent race conditions
+            # where the run finishes between the initial snapshot read and queue subscription.
+            latest_after_sub = run_repo.get(run_id)
+            if (
+                latest_after_sub
+                and latest_after_sub.status in SQLiteDiscoveryRunRepository.TERMINAL_STATUSES
+            ):
+                done_payload = json.dumps({
+                    "type": "RUN_TERMINATED",
+                    "run_id": run_id,
+                    "status": latest_after_sub.status.value,
+                    "response": (
+                        latest_after_sub.response.model_dump(mode="json")
+                        if latest_after_sub.response
+                        else None
+                    ),
+                })
+                yield f"event: run_completed\ndata: {done_payload}\n\n"
+                return
+
             while True:
                 try:
-                    event = await asyncio.wait_for(queue.get(), timeout=20.0)
+                    event = await asyncio.wait_for(queue.get(), timeout=10.0)
                     payload = json.dumps(event.model_dump(mode="json"))
                     yield f"event: workflow_event\ndata: {payload}\n\n"
                     if event.status in (
@@ -241,6 +261,9 @@ async def stream_discovery_run_events(
                         })
                         yield f"event: run_completed\ndata: {done_payload}\n\n"
                         break
+        except asyncio.CancelledError:
+            logger.debug("SSE client disconnected from discovery run %s stream", run_id)
+            return
         finally:
             await discovery_event_manager.unsubscribe(run_id, queue)
 

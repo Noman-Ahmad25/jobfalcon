@@ -118,6 +118,17 @@ class SQLiteCandidateProfileRepository(CandidateProfileRepository):
                     else None
                 )
 
+                if not evidence_records:
+                    evidence_records = [
+                        EvidenceRecord(
+                            evidence_id=f"ev_fallback_{s_row['id']}",
+                            source_type="SELF_REPORTED_UNVERIFIED",
+                            extracted_snippet=f"Recorded proficiency in {s_row['skill_name']}.",
+                            observed_at=datetime.now(timezone.utc),
+                            verifiability_weight=0.5,
+                        )
+                    ]
+
                 assessed_skills.append(
                     AssessedSkill(
                         canonical_skill_id=s_row["canonical_skill_id"],
@@ -315,7 +326,12 @@ class SQLiteCandidateProfileRepository(CandidateProfileRepository):
     def list_all(self) -> list[CandidateCareerProfile]:
         with self.manager.read_connection() as conn:
             rows = conn.execute("SELECT user_id FROM candidate_profiles;").fetchall()
-            return [self.get(r["user_id"]) for r in rows if self.get(r["user_id"]) is not None]
+            profiles: list[CandidateCareerProfile] = []
+            for r in rows:
+                profile = self.get(r["user_id"])
+                if profile is not None:
+                    profiles.append(profile)
+            return profiles
 
 
 class SQLiteOpportunityRepository(OpportunityRepository):

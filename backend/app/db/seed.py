@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from app.db.repositories.interfaces import (
@@ -31,7 +31,10 @@ from app.schemas.opportunity import OpportunitySkillRequirement, PolymorphicOppo
 from app.schemas.profile import (
     AssessedSkill,
     CandidateCareerProfile,
+    CandidateEducation,
     CandidateEligibilityProfile,
+    CandidateProject,
+    CandidateWorkExperience,
     CareerPathNode,
 )
 
@@ -269,7 +272,7 @@ def build_seed_candidates() -> list[CandidateCareerProfile]:
             requires_visa_sponsorship=True,
             highest_degree_level=DegreeLevel.BACHELORS,
             is_currently_enrolled_student=True,
-            graduation_date=None,  # Missing graduation window represents uncertainty
+            expected_graduation_date=None,  # Missing graduation window represents uncertainty
             total_full_time_experience_months=0,
             allowed_opportunity_categories=[
                 OpportunityCategory.INTERNSHIP,
@@ -338,7 +341,182 @@ def build_seed_candidates() -> list[CandidateCareerProfile]:
         overall_profile_confidence=0.88,
     )
 
-    return [cand_maya_junior, cand_maya_backend_01, cand_student, cand_alex]
+    # 5. Aarav Sharma - B.Tech CSE Fresher from India (aarav-sharma-fresher)
+    ev_aarav_py = EvidenceRecord(
+        evidence_id="ev_aarav_py_01",
+        source_type=EvidenceSourceType.RESUME_WORK_EXPERIENCE,
+        extracted_snippet="Developed REST APIs and background workers using Python and FastAPI during summer engineering internship.",
+        observed_at=now,
+        verifiability_weight=0.90,
+    )
+    ev_aarav_fastapi = EvidenceRecord(
+        evidence_id="ev_aarav_fastapi_01",
+        source_type=EvidenceSourceType.RESUME_PROJECT,
+        extracted_snippet="Built Campus Placement Portal backend with FastAPI, Pydantic v2, and JWT authentication.",
+        observed_at=now,
+        verifiability_weight=0.85,
+    )
+    ev_aarav_react = EvidenceRecord(
+        evidence_id="ev_aarav_react_01",
+        source_type=EvidenceSourceType.RESUME_PROJECT,
+        extracted_snippet="Created responsive student dashboard and real-time job tracker using React and Tailwind CSS.",
+        observed_at=now,
+        verifiability_weight=0.85,
+    )
+    ev_aarav_ts = EvidenceRecord(
+        evidence_id="ev_aarav_ts_01",
+        source_type=EvidenceSourceType.RESUME_PROJECT,
+        extracted_snippet="Built strictly typed frontend state management and API clients in TypeScript.",
+        observed_at=now,
+        verifiability_weight=0.82,
+    )
+    ev_aarav_sql = EvidenceRecord(
+        evidence_id="ev_aarav_sql_01",
+        source_type=EvidenceSourceType.ACADEMIC_TRANSCRIPT,
+        extracted_snippet="Designed normalized PostgreSQL schemas and indexing strategies for Database Management Systems coursework & projects.",
+        observed_at=now,
+        verifiability_weight=0.90,
+    )
+    ev_aarav_docker = EvidenceRecord(
+        evidence_id="ev_aarav_docker_01",
+        source_type=EvidenceSourceType.RESUME_PROJECT,
+        extracted_snippet="Containerized isolated code execution sandbox using Docker and GitHub Actions CI.",
+        observed_at=now,
+        verifiability_weight=0.80,
+    )
+
+    cand_aarav_india = CandidateCareerProfile(
+        user_id="aarav-sharma-fresher",
+        display_name="Aarav Sharma",
+        headline="B.Tech CSE Fresher (2026) • Backend & Full Stack Developer",
+        location="Bengaluru, India",
+        bio=(
+            "Final-year B.Tech Computer Science & Engineering student (2026 batch) experienced in "
+            "Python, FastAPI, React, TypeScript, and PostgreSQL. Seeking SDE-1, Graduate Engineer, "
+            "and Software Engineering Intern roles across India."
+        ),
+        profile_version=1,
+        assessed_skills=[
+            AssessedSkill(
+                canonical_skill_id="esco:python",
+                skill_name="Python",
+                proficiency_score=8.0,
+                confidence_score=0.90,
+                evidence_records=[ev_aarav_py],
+            ),
+            AssessedSkill(
+                canonical_skill_id="esco:fastapi",
+                skill_name="FastAPI",
+                proficiency_score=7.5,
+                confidence_score=0.86,
+                evidence_records=[ev_aarav_fastapi],
+            ),
+            AssessedSkill(
+                canonical_skill_id="esco:react",
+                skill_name="React",
+                proficiency_score=7.5,
+                confidence_score=0.85,
+                evidence_records=[ev_aarav_react],
+            ),
+            AssessedSkill(
+                canonical_skill_id="esco:typescript",
+                skill_name="TypeScript",
+                proficiency_score=7.0,
+                confidence_score=0.82,
+                evidence_records=[ev_aarav_ts],
+            ),
+            AssessedSkill(
+                canonical_skill_id="esco:postgresql",
+                skill_name="PostgreSQL",
+                proficiency_score=7.5,
+                confidence_score=0.88,
+                evidence_records=[ev_aarav_sql],
+            ),
+            AssessedSkill(
+                canonical_skill_id="esco:docker",
+                skill_name="Docker",
+                proficiency_score=6.5,
+                confidence_score=0.78,
+                evidence_records=[ev_aarav_docker],
+            ),
+        ],
+        work_experiences=[
+            CandidateWorkExperience(
+                role_title="Software Engineering Intern",
+                company_name="FinStack India Pvt. Ltd.",
+                start_date="2025-05",
+                end_date="2025-07",
+                is_current=False,
+                responsibilities=[
+                    "Built asynchronous FastAPI microservices and PostgreSQL ledger endpoints for UPI reconciliation.",
+                    "Added automated pytest integration tests reducing regression bugs by 35%.",
+                ],
+                technologies_used=["Python", "FastAPI", "PostgreSQL", "Docker"],
+            )
+        ],
+        education=[
+            CandidateEducation(
+                institution_name="IIIT Bangalore / B.Tech Computer Science & Engineering",
+                degree_level=DegreeLevel.BACHELORS,
+                field_of_study="Computer Science & Engineering",
+                graduation_date="2026-06",
+                is_enrolled=True,
+            )
+        ],
+        projects=[
+            CandidateProject(
+                project_name="Campus Placement & Coding Sandbox Platform",
+                description="Full-stack placement portal and isolated Docker code-execution judge built with FastAPI, PostgreSQL, React, and TypeScript.",
+                technologies=["Python", "FastAPI", "React", "TypeScript", "PostgreSQL", "Docker"],
+                repository_url="https://github.com/aarav-sharma/campus-code-judge",
+            )
+        ],
+        current_career_path=None,
+        target_career_paths=[
+            CareerPathNode(
+                occupation_code="15-1252.00",
+                title="Software Engineer",
+                relationship_type=CareerPathRelationship.TARGET,
+                adjacency_similarity=1.0,
+            ),
+            CareerPathNode(
+                occupation_code="15-1252.00",
+                title="Backend Software Engineer",
+                relationship_type=CareerPathRelationship.TARGET,
+                adjacency_similarity=0.95,
+            ),
+        ],
+        adjacent_career_paths=[
+            CareerPathNode(
+                occupation_code="15-1252.00",
+                title="Full Stack Developer",
+                relationship_type=CareerPathRelationship.ADJACENT,
+                adjacency_similarity=0.85,
+            )
+        ],
+        eligibility_constraints=CandidateEligibilityProfile(
+            authorized_country_codes=["IN"],
+            requires_visa_sponsorship=False,
+            highest_degree_level=DegreeLevel.BACHELORS,
+            is_currently_enrolled_student=True,
+            expected_graduation_date=date(2026, 6, 30),
+            total_full_time_experience_months=0,
+            allowed_opportunity_categories=[
+                OpportunityCategory.FULL_TIME_JOB,
+                OpportunityCategory.INTERNSHIP,
+            ],
+            allowed_work_modes=[WorkMode.REMOTE, WorkMode.HYBRID, WorkMode.ON_SITE],
+            preferred_locations=[
+                "Bengaluru, India",
+                "Hyderabad, India",
+                "Pune, India",
+                "Remote",
+            ],
+        ),
+        overall_profile_confidence=0.87,
+    )
+
+    return [cand_maya_junior, cand_maya_backend_01, cand_student, cand_alex, cand_aarav_india]
 
 
 def build_seed_opportunities() -> list[PolymorphicOpportunity]:
@@ -553,6 +731,143 @@ def build_seed_opportunities() -> list[PolymorphicOpportunity]:
         trust_score=0.88,
     )
     opps.append(opp_ml_intern)
+
+    # 6. opp-in-sde1-blr (Indian Tech Fresher Full-Time Role)
+    opp_in_sde1 = create_normalized_opportunity(
+        opportunity_id="opp-in-sde1-blr",
+        title="Software Development Engineer I (SDE-1 Fresher)",
+        company_name="PayGrid Technologies India",
+        description="Build scalable backend APIs and payment workflows in Python, FastAPI, and PostgreSQL for 2026 B.Tech CS graduates.",
+        source_url="https://jobs.lever.co/paygrid-india/sde1-fresher-blr",
+        source_system="lever",
+        source_job_id="pg_in_sde1_01",
+        category=OpportunityCategory.FULL_TIME_JOB,
+        eligible_country_codes=["IN"],
+        sponsors_work_visa=False,
+        minimum_degree_required=DegreeLevel.BACHELORS,
+        requires_active_student_status=False,
+        min_experience_months=0,
+        max_experience_months=12,
+        work_mode=WorkMode.HYBRID,
+        location_city_country=["Bengaluru, India"],
+        skill_requirements=[
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:python",
+                skill_name="Python",
+                minimum_proficiency_expected=7.0,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:fastapi",
+                skill_name="FastAPI",
+                minimum_proficiency_expected=6.0,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:postgresql",
+                skill_name="PostgreSQL",
+                minimum_proficiency_expected=6.0,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:docker",
+                skill_name="Docker",
+                minimum_proficiency_expected=5.0,
+                is_mandatory=False,
+            ),
+        ],
+        mapped_occupation_code="15-1252.00",
+        completeness_score=0.95,
+        trust_score=0.91,
+    )
+    opps.append(opp_in_sde1)
+
+    # 7. opp-in-backend-intern-hyd (Indian Backend Internship)
+    opp_in_intern = create_normalized_opportunity(
+        opportunity_id="opp-in-backend-intern-hyd",
+        title="Backend Engineering Intern (Python / Distributed APIs)",
+        company_name="Nuvora Cloud India",
+        description="6-month engineering internship with PPO conversion developing Python FastAPI services, Docker containers, and PostgreSQL queries.",
+        source_url="https://job-boards.greenhouse.io/nuvoracloud/jobs/in-intern-501",
+        source_system="greenhouse",
+        source_job_id="nc_in_intern_501",
+        category=OpportunityCategory.INTERNSHIP,
+        eligible_country_codes=["IN"],
+        sponsors_work_visa=False,
+        minimum_degree_required=DegreeLevel.BACHELORS,
+        requires_active_student_status=True,
+        min_experience_months=0,
+        work_mode=WorkMode.HYBRID,
+        location_city_country=["Hyderabad, India"],
+        skill_requirements=[
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:python",
+                skill_name="Python",
+                minimum_proficiency_expected=6.5,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:postgresql",
+                skill_name="PostgreSQL",
+                minimum_proficiency_expected=6.0,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:docker",
+                skill_name="Docker",
+                minimum_proficiency_expected=5.0,
+                is_mandatory=False,
+            ),
+        ],
+        mapped_occupation_code="15-1252.00",
+        completeness_score=0.92,
+        trust_score=0.89,
+    )
+    opps.append(opp_in_intern)
+
+    # 8. opp-in-fullstack-pune (Indian Full Stack Fresher Role)
+    opp_in_fullstack = create_normalized_opportunity(
+        opportunity_id="opp-in-fullstack-pune",
+        title="Associate Full Stack Software Engineer",
+        company_name="KiteWorks India",
+        description="Develop customer-facing web dashboards in React & TypeScript backed by Python REST services.",
+        source_url="https://jobs.ashbyhq.com/kiteworks-india/assoc-fullstack-pune",
+        source_system="ashby",
+        source_job_id="kw_in_fs_601",
+        category=OpportunityCategory.FULL_TIME_JOB,
+        eligible_country_codes=["IN"],
+        sponsors_work_visa=False,
+        minimum_degree_required=DegreeLevel.BACHELORS,
+        requires_active_student_status=False,
+        min_experience_months=0,
+        max_experience_months=18,
+        work_mode=WorkMode.REMOTE,
+        location_city_country=["Pune, India"],
+        skill_requirements=[
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:react",
+                skill_name="React",
+                minimum_proficiency_expected=6.5,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:typescript",
+                skill_name="TypeScript",
+                minimum_proficiency_expected=6.5,
+                is_mandatory=True,
+            ),
+            OpportunitySkillRequirement(
+                canonical_skill_id="esco:python",
+                skill_name="Python",
+                minimum_proficiency_expected=6.0,
+                is_mandatory=True,
+            ),
+        ],
+        mapped_occupation_code="15-1252.00",
+        completeness_score=0.91,
+        trust_score=0.87,
+    )
+    opps.append(opp_in_fullstack)
 
     return opps
 

@@ -150,10 +150,22 @@ export const Header: React.FC<HeaderProps> = ({
             </nav>
           </div>
 
-          {/* 2. Right: Theme Toggle & User/Profile Area */}
-          <div className="flex items-center gap-3 shrink-0">
-          
-    
+          {/* 2. Right: Quick Demo Switcher, Theme Toggle & User/Profile Area */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Effortless 1-click Indian Fresher Demo Switcher */}
+            {onSelectCandidate &&
+              candidateId !== 'aarav-sharma-fresher' &&
+              candidateSummaries.some((s) => s.user_id === 'aarav-sharma-fresher') && (
+                <button
+                  type="button"
+                  onClick={() => onSelectCandidate('aarav-sharma-fresher')}
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-teal-200 dark:border-teal-800/80 bg-teal-50/80 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-[11px] font-semibold text-teal-700 dark:text-teal-300 transition-colors cursor-pointer"
+                  title="Switch to Aarav Sharma (B.Tech CSE Indian Fresher Demo)"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+                  <span>Indian Fresher Demo</span>
+                </button>
+              )}
 
             {/* Theme Toggle Button */}
             {onToggleTheme && (
@@ -250,6 +262,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="max-h-40 overflow-y-auto px-1">
                         {candidateSummaries.map((summary) => {
                           const isCurrent = summary.user_id === candidateId;
+                          const isIndianDemo = summary.user_id === 'aarav-sharma-fresher';
                           return (
                             <button
                               key={summary.user_id}
@@ -263,8 +276,15 @@ export const Header: React.FC<HeaderProps> = ({
                                   : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                               }`}
                             >
-                              <div className="truncate pr-2">
-                                <span className="block truncate">{summary.display_name}</span>
+                              <div className="truncate pr-2 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="truncate">{summary.display_name}</span>
+                                  {isIndianDemo && (
+                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono uppercase bg-teal-100 dark:bg-teal-900/70 text-teal-700 dark:text-teal-300 shrink-0">
+                                      IN Demo
+                                    </span>
+                                  )}
+                                </div>
                                 <span className="text-[10px] text-zinc-400 block truncate">
                                   {summary.target_role || summary.user_id}
                                 </span>

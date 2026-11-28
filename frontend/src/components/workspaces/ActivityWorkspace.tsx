@@ -11,21 +11,19 @@ import {
   RotateCw,
   ChevronRight,
   TrendingUp,
-  FileText,
+  AlertCircle,
 } from 'lucide-react';
 import {
   CandidateCareerProfile,
   CandidateOpportunityActionRecord,
   CandidateActionsSummary,
   CandidateCareerMemoryItem,
-  ActionType,
   ActionReasonCategory,
 } from '@/types/domain';
 import {
   getCandidateActionsSummary,
   getCandidateActionHistory,
   getCandidateMemories,
-  getMemoryLineage,
 } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { WorkspaceTab } from '@/components/layout/Header';
@@ -73,9 +71,9 @@ export function ActivityWorkspace({
     setError(null);
     try {
       const [summary, history, mems] = await Promise.all([
-        getCandidateActionsSummary(userId).catch(() => null),
-        getCandidateActionHistory(userId, undefined, 200).catch(() => []),
-        getCandidateMemories(userId, undefined, true).catch(() => []),
+        getCandidateActionsSummary(userId),
+        getCandidateActionHistory(userId, undefined, 200),
+        getCandidateMemories(userId, undefined, true),
       ]);
       setActionSummary(summary);
       setActionHistory(history);
@@ -97,9 +95,9 @@ export function ActivityWorkspace({
     async function init() {
       try {
         const [summary, history, mems] = await Promise.all([
-          getCandidateActionsSummary(userId).catch(() => null),
-          getCandidateActionHistory(userId, undefined, 200).catch(() => []),
-          getCandidateMemories(userId, undefined, true).catch(() => []),
+          getCandidateActionsSummary(userId),
+          getCandidateActionHistory(userId, undefined, 200),
+          getCandidateMemories(userId, undefined, true),
         ]);
         if (!ignore) {
           setActionSummary(summary);
@@ -218,6 +216,30 @@ export function ActivityWorkspace({
         </div>
       </div>
 
+      {/* 2. Error & Loading States */}
+      {error && (
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs flex items-center justify-between gap-3 text-rose-800 dark:text-rose-200">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="p-8 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center gap-2.5 text-xs text-zinc-500">
+          <RotateCw className="w-4 h-4 animate-spin text-teal-600" />
+          <span className="font-mono">Loading interaction ledger & career memory...</span>
+        </div>
+      )}
+
       {/* 2. Workspace Navigation Bar */}
       <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap">
         <button
@@ -308,7 +330,6 @@ export function ActivityWorkspace({
             <div className="space-y-3">
               {filteredActions.map((action) => {
                 const isOverride = action.action_type === 'SOFT_OVERRIDDEN';
-                const isDismiss = action.action_type === 'DISMISSED';
                 const isApply = action.action_type === 'APPLIED';
                 const isSave = action.action_type === 'SAVED';
 

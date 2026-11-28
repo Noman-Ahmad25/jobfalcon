@@ -254,6 +254,25 @@ export async function evaluateAndRankOpportunities(
   });
 }
 
+export async function getLatestCandidateRanking(
+  userId: string
+): Promise<RankingResponse | null> {
+  try {
+    return await fetchFromApi<RankingResponse>(
+      `/api/v1/ranking/candidate/${encodeURIComponent(userId)}/latest`,
+      {
+        method: 'GET',
+        timeoutMs: 6000,
+      }
+    );
+  } catch (err: unknown) {
+    if (err instanceof ApiError && err.statusCode === 404) {
+      return null;
+    }
+    throw err;
+  }
+}
+
 export async function getOpportunityExplanation(
   userId: string,
   oppId: string,

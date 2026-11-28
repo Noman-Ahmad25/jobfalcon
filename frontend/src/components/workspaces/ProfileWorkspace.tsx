@@ -553,11 +553,12 @@ export function ProfileWorkspace({
   };
 
   const handleDeleteMemory = async (mem: CandidateCareerMemoryItem) => {
+    setMemoryError(null);
     try {
       await deactivateCandidateMemory(profile.user_id, mem.memory_id);
       await loadMemories();
     } catch (err) {
-      console.error('Failed to deactivate memory:', err);
+      setSaveError(err instanceof Error ? err.message : 'Failed to deactivate career memory.');
     }
   };
 
@@ -682,6 +683,7 @@ export function ProfileWorkspace({
   async function handleApplyDraft() {
     if (!draftProfile) return;
     setIsSaving(true);
+    setSaveError(null);
     try {
       const updated = await updateCandidateProfile(draftProfile.user_id, draftProfile);
       setProfile(updated);
@@ -964,19 +966,43 @@ export function ProfileWorkspace({
       const existing = [...prev.assessed_skills];
       if (editingIndex !== null) {
         const old = existing[editingIndex];
+        const fallbackEvidence =
+          old.evidence_records && old.evidence_records.length > 0
+            ? old.evidence_records
+            : [
+                {
+                  evidence_id: `ev_${Date.now()}`,
+                  source_type: 'SELF_REPORTED_UNVERIFIED' as const,
+                  extracted_snippet: `Self-reported proficiency in ${trimmedName}.`,
+                  observed_at: new Date().toISOString(),
+                  verifiability_weight: 0.6,
+                },
+              ];
         existing[editingIndex] = {
           ...old,
           skill_name: trimmedName,
           proficiency_score: skillProfScore,
-          evidence_records: evidenceRecords.length > 0 ? evidenceRecords : old.evidence_records,
+          evidence_records: evidenceRecords.length > 0 ? evidenceRecords : fallbackEvidence,
         };
       } else {
+        const newEvidence: EvidenceRecord[] =
+          evidenceRecords.length > 0
+            ? evidenceRecords
+            : [
+                {
+                  evidence_id: `ev_${Date.now()}`,
+                  source_type: 'SELF_REPORTED_UNVERIFIED',
+                  extracted_snippet: `Self-reported proficiency in ${trimmedName} added via Career Profile.`,
+                  observed_at: new Date().toISOString(),
+                  verifiability_weight: 0.6,
+                },
+              ];
         const newSkill: AssessedSkill = {
           canonical_skill_id: canonicalId,
           skill_name: trimmedName,
           proficiency_score: skillProfScore,
-          confidence_score: 0.9,
-          evidence_records: evidenceRecords,
+          confidence_score: evidenceRecords.length > 0 ? 0.9 : 0.65,
+          evidence_records: newEvidence,
         };
         existing.unshift(newSkill);
       }
